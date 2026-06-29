@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crime Report System</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --primary-color: #2c3e50;
+        --secondary-color: #e74c3c;
+        --accent-color: #3498db;
+        --light-color: #ecf0f1;
+        --dark-color: #2c3e50;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f5f7fa;
+        color: #333;
+      }
+
+      header {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--dark-color)
+        );
+        color: white;
+        padding: 1rem 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+
+      h1 {
+        text-align: center;
+        margin: 0;
+        padding: 1rem 0;
+        font-size: 1.8rem;
+      }
+
+      .back-button {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: var(--accent-color);
+        color: white;
+        padding: 10px 15px;
+        text-decoration: none;
+        border-radius: 5px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+
+      .back-button:hover {
+        background: #2980b9;
+        transform: translateY(-2px);
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .form-container {
+        padding: 25px;
+        background-color: white;
+        margin: 20px 0;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      .form-container h2 {
+        color: var(--primary-color);
+        margin-top: 0;
+        border-bottom: 2px solid var(--light-color);
+        padding-bottom: 10px;
+      }
+
+      .form-container input,
+      .form-container select {
+        padding: 12px;
+        margin: 8px 0;
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        font-size: 16px;
+        transition: border 0.3s ease;
+      }
+
+      .form-container input:focus,
+      .form-container select:focus {
+        border-color: var(--accent-color);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+      }
+
+      .form-container button {
+        padding: 12px 25px;
+        background-color: var(--secondary-color);
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        border-radius: 6px;
+        margin-top: 10px;
+        transition: all 0.3s ease;
+        font-weight: bold;
+      }
+
+      .form-container button:hover {
+        background-color: #c0392b;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+      }
+
+      .filter-container {
+        padding: 20px;
+        background-color: white;
+        margin: 20px 0;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      .filter-container h3 {
+        color: var(--primary-color);
+        margin-top: 0;
+      }
+
+      .filter-container input {
+        padding: 10px;
+        margin-right: 10px;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        font-size: 16px;
+      }
+
+      .filter-container button {
+        padding: 10px 20px;
+        background-color: var(--accent-color);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .filter-container button:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+      }
+
+      .recent-crimes {
+        margin: 20px 0;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      #recent-crimes-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      #recent-crimes-table th,
+      #recent-crimes-table td {
+        padding: 12px;
+        border: 1px solid #ddd;
+        text-align: left;
+      }
+
+      #recent-crimes-table th {
+        background-color: var(--primary-color);
+        color: white;
+      }
+
+      #recent-crimes-table tr:nth-child(even) {
+        background-color: #f9f9f9;
+      }
+
+      #recent-crimes-table tr:hover {
+        background-color: #f1f1f1;
+      }
+
+      .map-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      .map-wrapper {
+        flex: 1;
+        min-width: 300px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 15px;
+      }
+
+      .map-wrapper h2 {
+        color: var(--primary-color);
+        margin-top: 0;
+        margin-bottom: 15px;
+      }
+
+      #map {
+        height: 400px;
+        width: 100%;
+        border-radius: 8px;
+      }
+
+      #charts-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin: 40px 0;
+      }
+
+      .chart-wrapper {
+        flex: 1;
+        min-width: 300px;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      .chart-wrapper h2 {
+        color: var(--primary-color);
+        margin-top: 0;
+        text-align: center;
+      }
+
+      canvas {
+        width: 100% !important;
+        height: auto !important;
+      }
+
+      @media (max-width: 768px) {
+        .map-wrapper,
+        .chart-wrapper {
+          flex: 100%;
+        }
+
+        .filter-container input {
+          width: 100%;
+          margin-bottom: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="{{ url_for('home') }}" class="back-button">← Home</a>
+      <h1>Crime Report and Analysis System</h1>
+    </header>
+
+    <div class="container">
+      <div class="form-container">
+        <h2>Report a Crime</h2>
+        <form id="crime-form">
+          <select id="category" required>
+            <option value="">Select Crime Category</option>
+            <option value="Theft">Theft</option>
+            <option value="Assault">Assault</option>
+            <option value="Vandalism">Vandalism</option>
+            <option value="Burglary">Burglary</option></select
+          ><br />
+          <input
+            type="text"
+            id="location"
+            placeholder="Enter location"
+            required
+          /><br />
+          <input type="date" id="date" required /><br />
+          <button type="submit">Submit Report</button>
+        </form>
+      </div>
+
+      <div class="filter-container">
+        <h3>Filter by Date Range</h3>
+        <input type="date" id="start-date" />
+        <input type="date" id="end-date" />
+        <button id="apply-filter">Apply Filter</button>
+        <button id="clear-filter">Clear Filter</button>
+      </div>
+
+      <div class="recent-crimes">
+        <h2>Recent Crimes</h2>
+        <table id="recent-crimes-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="map-container">
+        <div class="map-wrapper">
+          <h2>Crime Map</h2>
+          <div id="map"></div>
+        </div>
+      </div>
+
+      <div id="charts-container">
+        <div class="chart-wrapper">
+          <h2>Crime Statistics</h2>
+          <canvas id="crimeChart"></canvas>
+        </div>
+        <div class="chart-wrapper">
+          <h2>Crime Trends</h2>
+          <canvas id="trendChart"></canvas>
+        </div>
+        <div class="chart-wrapper">
+          <h2>Crimes by Day of Week</h2>
+          <canvas id="dayChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.js"></script>
+    <script>
+      // Initialize the map
+      var map = L.map("map").setView([12.9716, 77.5946], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(map);
+
+      let filtered = false;
+      let markers = [];
+      let crimeChart, trendChart, dayChart;
+
+      function clearMapMarkers() {
+        markers.forEach((marker) => map.removeLayer(marker));
+        markers = [];
+      }
+
+      function getFilterParams() {
+        if (filtered) {
+          return {
+            start: $("#start-date").val(),
+            end: $("#end-date").val(),
+          };
+        }
+        return {};
+      }
+
+      function updateMap() {
+        clearMapMarkers();
+        $.get("/get-crime-data", getFilterParams(), function (data) {
+          data.forEach(function (crime) {
+            var marker = L.marker([crime.lat, crime.lon], {
+              icon: L.icon({
+                iconUrl:
+                  "https://maps.gstatic.com/mapfiles/ms2/micons/red-dot.png",
+                iconSize: [32, 32],
+              }),
+            })
+              .addTo(map)
+              .bindPopup(
+                "<b>" +
+                  crime.category +
+                  "</b><br>" +
+                  crime.location +
+                  "<br>" +
+                  crime.date
+              );
+            markers.push(marker);
+          });
+        });
+      }
+
+      function updateCrimeChart() {
+        $.get("/get-crime-stats", getFilterParams(), function (stats) {
+          const labels = Object.keys(stats);
+          const values = Object.values(stats);
+
+          const ctx = document.getElementById("crimeChart").getContext("2d");
+          if (crimeChart) {
+            crimeChart.destroy();
+          }
+          crimeChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: "Crime Count",
+                  data: values,
+                  backgroundColor: "rgba(255, 99, 132, 0.5)",
+                  borderColor: "rgba(255, 99, 132, 1)",
+                  borderWidth: 1,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+        });
+      }
+
+      function updateTrendChart() {
+        $.get("/get-crime-trends", getFilterParams(), function (data) {
+          const ctx = document.getElementById("trendChart").getContext("2d");
+          if (trendChart) {
+            trendChart.destroy();
+          }
+          trendChart = new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: data.months,
+              datasets: [
+                {
+                  label: "Crimes per Month",
+                  data: data.counts,
+                  borderColor: "rgb(75, 192, 192)",
+                  tension: 0.1,
+                  fill: true,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+        });
+      }
+
+      function updateDayChart() {
+        $.get("/get-day-stats", getFilterParams(), function (stats) {
+          const ctx = document.getElementById("dayChart").getContext("2d");
+          if (dayChart) {
+            dayChart.destroy();
+          }
+          dayChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+              labels: Object.keys(stats),
+              datasets: [
+                {
+                  label: "Crimes by Day of Week",
+                  data: Object.values(stats),
+                  backgroundColor: "rgba(54, 162, 235, 0.5)",
+                  borderColor: "rgba(54, 162, 235, 1)",
+                  borderWidth: 1,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+        });
+      }
+
+      function updateRecentCrimes() {
+        $.get("/get-crime-data", getFilterParams(), function (data) {
+          const sorted = data.sort(
+            (a, b) => new Date(b.date) - new Date(a.date)
+          );
+          const recent = sorted.slice(0, 5);
+
+          const tableBody = $("#recent-crimes-table tbody");
+          tableBody.empty();
+
+          recent.forEach((crime) => {
+            tableBody.append(`
+              <tr>
+                <td>${crime.date}</td>
+                <td>${crime.category}</td>
+                <td>${crime.location}</td>
+              </tr>
+            `);
+          });
+        });
+      }
+
+      function updateAll() {
+        updateMap();
+        updateCrimeChart();
+        updateTrendChart();
+        updateDayChart();
+        updateRecentCrimes();
+      }
+
+      // Form submission
+      $("#crime-form").submit(function (e) {
+        e.preventDefault();
+        var crimeData = {
+          category: $("#category").val(),
+          location: $("#location").val(),
+          date: $("#date").val(),
+        };
+
+        $.ajax({
+          url: "/report-crime",
+          type: "POST",
+          contentType: "application/json",
+          data: JSON.stringify(crimeData),
+          success: function () {
+            alert("Crime Reported Successfully!");
+            updateAll();
+            $("#crime-form")[0].reset();
+          },
+          error: function () {
+            alert("Error reporting crime");
+          },
+        });
+      });
+
+      // Filter buttons
+      $("#apply-filter").click(function () {
+        const start = $("#start-date").val();
+        const end = $("#end-date").val();
+
+        if (start && end) {
+          filtered = true;
+          updateAll();
+        } else {
+          alert("Please select both start and end dates");
+        }
+      });
+
+      $("#clear-filter").click(function () {
+        $("#start-date").val("");
+        $("#end-date").val("");
+        filtered = false;
+        updateAll();
+      });
+
+      $("#location").on("input", function () {
+        const query = $(this).val();
+        if (query.length > 2) {
+          fetch(
+            `https://nominatim.openstreetmap.org/search?city=Bengaluru&q=${query}&format=json&limit=5&addressdetails=1`
+          )
+            .then((response) => response.json())
+            .then((data) => {
+              const datalist = $("#suggestions");
+              if (datalist.length === 0) {
+                $("body").append('<datalist id="suggestions"></datalist>');
+                $("#location").attr("list", "suggestions");
+              }
+              $("#suggestions").empty();
+              data.forEach((loc) => {
+                $("#suggestions").append(
+                  `<option value="${loc.display_name}">`
+                );
+              });
+            });
+        }
+      });
+
+      $(document).ready(function () {
+        const today = new Date().toISOString().split("T")[0];
+        const oneMonthAgo = new Date();
+        oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+        const oneMonthAgoStr = oneMonthAgo.toISOString().split("T")[0];
+
+        $("#date").val(today);
+        $("#start-date").val(oneMonthAgoStr);
+        $("#end-date").val(today);
+
+        updateAll();
+      });
+    </script>
+  </body>
+</html>
